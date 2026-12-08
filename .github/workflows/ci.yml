@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Shared client copies are in sync
+        run: node scripts/sync-shared.mjs --check
+      - name: Syntax check
+        run: |
+          for f in shared/*.js lite/*.js lite/lib/*.js lab/js/*.js; do
+            node --input-type=module --check < "$f" || exit 1
+          done
+          node -e "JSON.parse(require('fs').readFileSync('lite/manifest.json'))"
+      - name: Install Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: End-to-end tests (mocked Claude API)
+        run: |
+          python -m http.server 8777 >/dev/null 2>&1 &
+          sleep 1
+          python tests/lab.e2e.py
+          python tests/lite.e2e.py

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ironman-suit lab</title>
+<meta name="description" content="問い（β）から4分野の情報空間（α）を集め、2つの道筋（COA / COAA）を比べ、人間が採否を決めて結論（γ）に至る。すべての決定は記録に残る。">
+<link rel="icon" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="title">ironman-suit <span class="lab">lab</span></span></div>
+  <nav class="path" aria-label="進み具合">
+    <span class="pn" data-step="beta"><b>β</b> 問い</span><span class="pa">→</span>
+    <span class="pn" data-step="alpha"><b>α</b> 情報空間</span><span class="pa">→</span>
+    <span class="pn" data-step="coa"><b>COA / COAA</b> 道筋</span><span class="pa">→</span>
+    <span class="pn" data-step="logic">人間が採用</span><span class="pa">→</span>
+    <span class="pn" data-step="gamma"><b>γ</b> 結論</span>
+  </nav>
+  <div class="top-actions">
+    <span class="sov mono">HUMAN SOVEREIGNTY：採否は人間が決定</span>
+    <button class="btn" id="btnExport" title="書き出し">書き出す</button>
+    <button class="btn icon" id="btnSettings" title="設定" aria-label="設定">⚙</button>
+  </div>
+</header>
+
+<main>
+  <!-- β -->
+  <section class="panel" id="betaPanel">
+    <div class="p-head"><h2>β 探究の意図</h2><button class="btn small" id="btnNew">＋ 新しい問い</button></div>
+    <div id="inqList"></div>
+    <div class="sec-lbl">情報空間の分野の内訳</div>
+    <div id="fieldGauge"></div>
+    <div class="sec-lbl">あなたが開いた資料の偏り</div>
+    <div id="readGauge"></div>
+    <div class="beta-foot">
+      <button class="btn small ghost" id="btnSample">サンプルを開く</button>
+      <button class="btn small ghost" id="btnImport">読み込む</button>
+      <input type="file" id="fileImport" accept="application/json" hidden>
+    </div>
+  </section>
+
+  <!-- α -->
+  <section class="panel" id="alphaPanel">
+    <div class="p-head"><h2>α 情報空間</h2>
+      <div class="row">
+        <button class="btn small" id="btnAddSource">＋ 資料を足す</button>
+        <button class="btn small primary" id="btnGather">情報空間を集める</button>
+      </div>
+    </div>
+    <div class="legend mono">
+      <span><i class="lg sim"></i>類似</span><span><i class="lg opp"></i>対立</span><span><i class="lg deep"></i>深掘り</span><span><i class="lg route"></i>採用した道筋</span>
+    </div>
+    <div id="mapWrap"><svg id="map" viewBox="0 0 800 560" role="img" aria-label="4分野の情報空間"></svg>
+      <div class="map-empty" id="mapEmpty"></div>
+    </div>
+    <div id="inspector" class="inspector"></div>
+  </section>
+
+  <!-- COA / COAA と論理 -->
+  <section class="panel" id="logicPanel">
+    <div class="p-head"><h2>COA / COAA 思考過程・論理</h2><button class="btn small primary" id="btnCoa">2つの道筋を出す</button></div>
+    <div class="coa-grid" id="coaGrid"></div>
+    <div class="sec-lbl">ADOPTED LOGIC FLOW / 人間が採用した論理</div>
+    <div id="logic"></div>
+    <div id="gamma"></div>
+  </section>
+</main>
+
+<footer class="audit">
+  <div class="audit-head mono">AUDIT LOG ／ 人間の決定とAIの提案の記録</div>
+  <ol id="audit"></ol>
+</footer>
+
+<!-- dialogs -->
+<dialog id="dlgNew">
+  <form method="dialog" id="formNew">
+    <h3>新しい問い（β）</h3>
+    <label>問い<textarea name="question" rows="2" required placeholder="例：日本の食育のあり方を考えたい"></textarea></label>
+    <label>この問いで決めたいこと（任意）<textarea name="intent" rows="2" placeholder="例：学校給食を家庭の責任と社会の責任のどちらに寄せるべきか"></textarea></label>
+    <label>いまの自分の考え（任意・偏りの自覚のため）<textarea name="prior" rows="2" placeholder="例：SNSを見て、家庭の責任だと思っている"></textarea></label>
+    <div class="row end"><button class="btn ghost" value="cancel" formnovalidate>やめる</button><button class="btn primary" value="ok">作る</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgSource">
+  <form method="dialog" id="formSource">
+    <h3>資料を足す</h3>
+    <p class="muted">自分で見つけた資料を入れるか、分野を選んで AI に探してもらいます。</p>
+    <label>分野<select name="field">
+      <option value="L1">L1 学術・一次資料</option><option value="L2">L2 市場・家計実態</option>
+      <option value="L3">L3 国内規範・政策制度</option><option value="L4">L4 世論・ナラティブ</option></select></label>
+    <label>タイトル（自分で入れる場合）<input name="title"></label>
+    <label>URL<input name="url" type="url" placeholder="https://"></label>
+    <label>要約・メモ<textarea name="summary" rows="2"></textarea></label>
+    <div class="row end">
+      <button class="btn ghost" value="cancel" formnovalidate>やめる</button>
+      <button class="btn" value="ai" formnovalidate>この分野を AI で探す</button>
+      <button class="btn primary" value="manual">自分の資料を足す</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgSettings">
+  <form method="dialog" id="formSettings">
+    <h3>設定</h3>
+    <label>Claude API キー<input name="apiKey" type="password" autocomplete="off" placeholder="sk-ant-..."></label>
+    <label class="chk"><input type="checkbox" name="remember"> このブラウザに保存する（オフならタブを閉じると消える）</label>
+    <p class="muted small">キーは api.anthropic.com への通信にだけ使います。このページの運営者を含め、ほかのどこにも送られません。キーは <a href="https://console.anthropic.com/" target="_blank" rel="noopener">Claude Console</a> で発行できます。Web 検索を使うには、組織の設定で Web 検索が有効になっている必要があります。</p>
+    <label>モデル<select name="model"></select></label>
+    <label>モデル名を直接指定（任意）<input name="modelCustom" placeholder="空なら上の選択を使う"></label>
+    <label>1回の「集める」で検索する最大回数<input name="searches" type="number" min="1" max="20"></label>
+    <div class="row end"><button class="btn ghost" value="cancel" formnovalidate>やめる</button><button class="btn primary" value="ok">保存</button></div>
+    <hr>
+    <button class="btn small danger" type="button" id="btnWipe">このブラウザの lab のデータをすべて消す</button>
+  </form>
+</dialog>
+
+<dialog id="dlgExport">
+  <form method="dialog">
+    <h3>書き出す</h3>
+    <p class="muted">γ（結論までの論理と、すべての決定の記録）を書き出します。</p>
+    <div class="row">
+      <button class="btn primary" type="button" id="btnExportMd">Markdown（読む用）</button>
+      <button class="btn" type="button" id="btnExportJson">JSON（読み込み直す用）</button>
+    </div>
+    <div class="row end"><button class="btn ghost" value="cancel">閉じる</button></div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
