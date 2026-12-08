@@ -25,7 +25,7 @@
 
 ## lab を使う
 
-**すぐ試す:** 公開されている lab（GitHub Pages）を開き、「サンプルを開く」を押します。サンプルは架空の資料で、API キーなしで COA / COAA の採用・納得・切り替えを試せます。
+**すぐ試す:** 公開されている lab（https://zzd68jjyfy-eng.github.io/ironman-suit/ ）を開き、「サンプルを開く」を押します。サンプルは架空の資料で、API キーなしで COA / COAA の採用・納得・切り替えを試せます。
 
 **自分の問いで使う:**
 
@@ -68,7 +68,7 @@
 ビルドは不要です。どちらも素の HTML / CSS / JavaScript（ES modules）です。
 
 ```bash
-git clone https://github.com/<あなたのID>/ironman-suit.git
+git clone https://github.com/zzd68jjyfy-eng/ironman-suit.git
 cd ironman-suit
 python3 -m http.server 8777
 # lab:  http://localhost:8777/lab/
