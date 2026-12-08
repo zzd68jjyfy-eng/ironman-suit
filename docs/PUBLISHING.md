@@ -13,6 +13,10 @@
 
 タグを付けて push すると、`.github/workflows/release.yml` が `lite/` を ZIP にして Releases に置きます。
 
+github.com の画面からでも作れます: リポジトリの **Releases → Draft a new release** で、タグに `v0.1.0`（`lite/manifest.json` の `version` に v を付けたもの）を新しく作って **Publish release**。数分後に ZIP が自動で添付されます。
+
+コマンドで作る場合:
+
 ```bash
 # lite/manifest.json の "version" を上げてから
 git tag v0.1.0
