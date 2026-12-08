@@ -95,7 +95,7 @@ async def main():
         # agree, dispute → rebranch
         await pg.click('[data-agree="0"]'); await pg.wait_for_timeout(100)
         await pg.click('[data-dispute="1"]'); await pg.fill("#dispReason", "時間の限界を見ていない")
-        await pg.click("#btnRebranch"); await pg.wait_for_function("window.__lab.state.inquiries[0].logic.steps.length===3")
+        await pg.click("#btnRebranch"); await pg.wait_for_function("window.__lab.state.inquiries[0].logic.steps[1]?.source==='rebranch'")
         st = await pg.evaluate("window.__lab.state.inquiries[0]")
         assert [s["source"] for s in st["logic"]["steps"]] == ["COA", "rebranch", "rebranch"]
         assert st["logic"]["steps"][0]["status"] == "agreed"
