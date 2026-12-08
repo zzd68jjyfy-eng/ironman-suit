@@ -17,7 +17,13 @@ lite/                 Chrome 拡張（Manifest V3）。このフォルダがそ�
   sidepanel.html/css/js
   lib/claude.js       shared/claude.js のコピー
   lib/prompts.js      分析と案内のプロンプト
-lab/                  静的 Web アプリ。このフォルダがそのまま GitHub Pages になる
+lite-web/             lite のスマホ版（Web 版）。GitHub Pages の /lite/ に置く
+  index.html, styles.css, manifest.webmanifest（ホーム画面に追加用）
+  js/app.js           画面と操作。?q= / ?url= / ?text= で開かれると、そのまま分析する
+  js/fetchprompt.js   Web 取得ツールで記事を読ませるプロンプトと、共有された文から URL を取り出す処理
+  js/prompts.js       lite/lib/prompts.js のコピー
+  js/claude.js        shared/claude.js のコピー
+lab/                  静的 Web アプリ。GitHub Pages のトップに置く
   index.html, styles.css
   js/app.js           画面と操作
   js/prompts.js       α・COA/COAA・再分岐のプロンプト
@@ -37,6 +43,7 @@ scripts/sync-shared.mjs  shared/claude.js を両方にコピー（--check で差
   - lite の案内: 最大3回、lab の「集める」: 設定値（初期8回）、lab の「資料を足す」: 最大3回
 - 長い検索で `stop_reason: "pause_turn"` が返ったら、返ってきた内容を assistant として付けて続きを頼む（最大4往復）
 - 返答は最後の ```` ```json ```` ブロックを読む。壊れていたら、ツールなしで「JSONだけで出し直して」と1回だけ頼む
+- Web 取得（スマホ版 lite）: ツール `{"type": "web_fetch_20250910", "name": "web_fetch", "max_uses": 1, "max_content_tokens": 20000}` と、ヘッダー `anthropic-beta: web-fetch-2025-09-10`。取得に失敗したら判定せず、本文の貼り付けを案内する
 - モデルは設定で選べる（初期値: lite は `claude-haiku-5-5`、lab は `claude-sonnet-5-5`）。任意のモデル名も入れられる
 
 ## lab のデータ（1つの問い）

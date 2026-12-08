@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ironman-suit lite</title>
+<meta name="description" content="読んでいる記事が「学術・市場・政策・世論」のどこにあるかと、最近の閲覧の偏りを見せ、別の視点や一次資料へ案内します。">
+<meta name="theme-color" content="#030711">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ironman lite">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot" id="statusDot"></span><b>ironman-suit</b> <span class="lite">lite</span></div>
+  <div class="row">
+    <button class="icon-btn" id="btnHelp" title="iPhone の共有メニューに追加" aria-label="使い方">?</button>
+    <button class="icon-btn" id="btnSettings" title="設定" aria-label="設定">⚙</button>
+  </div>
+</header>
+
+<!-- 初回・キー未設定 -->
+<section id="viewWelcome" class="view" hidden>
+  <h1>情報空間の、いまの位置を見る。</h1>
+  <p class="muted">読んでいる記事が「学術・市場・政策・世論」のどこにあるかと、最近の閲覧の偏りを表示し、別の立場や一次資料へ案内します。</p>
+  <p class="muted">分析には Claude API を使います。お持ちの API キーを設定してください。</p>
+  <button class="btn primary" id="btnWelcomeSettings">API キーを設定する</button>
+  <button class="btn ghost" id="btnWelcomeHelp">iPhone の共有メニューから使うには</button>
+</section>
+
+<!-- 本体 -->
+<section id="viewMain" class="view" hidden>
+  <div class="card">
+    <div class="label mono">NOW READING</div>
+    <label class="fld" for="inUrl">記事の URL</label>
+    <div class="url-row">
+      <input id="inUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://">
+      <button class="btn small" id="btnPaste" title="クリップボードから貼り付け">貼り付け</button>
+    </div>
+    <details id="textBox">
+      <summary class="muted small">本文を貼って分析する（読み込めないページ用）</summary>
+      <textarea id="inText" rows="6" placeholder="記事の本文をコピーして、ここに貼り付けます"></textarea>
+    </details>
+    <button class="btn primary wide" id="btnAnalyze">この記事の位置を見る</button>
+    <p class="err" id="analyzeErr" hidden></p>
+    <div class="page-title" id="pageTitle"></div>
+    <div class="page-domain mono" id="pageDomain"></div>
+  </div>
+
+  <div class="card" id="resultCard" hidden>
+    <div class="label mono">POSITION / 4 FIELDS</div>
+    <div class="result-row">
+      <svg id="quad" viewBox="0 0 200 200" class="quad" aria-label="4つの分野の地図"></svg>
+      <div class="result-text">
+        <div class="field-badge" id="fieldBadge"></div>
+        <div class="reason" id="reason"></div>
+        <div class="meta mono" id="resultMeta"></div>
+      </div>
+    </div>
+    <div class="claim"><span class="mono label">CLAIM</span><span id="claim"></span></div>
+  </div>
+
+  <div class="card" id="biasCard">
+    <div class="label mono">READING BIAS / 最近の閲覧</div>
+    <div id="biasBars"></div>
+    <p class="bias-note" id="biasNote"></p>
+  </div>
+
+  <div class="card" id="jumpCard" hidden>
+    <div class="label mono">JUMP / 自分で選んで飛ぶ</div>
+    <div class="jump-btns">
+      <button class="btn" data-mode="opposite">反対の立場</button>
+      <button class="btn" data-mode="official">公式見解・一次資料</button>
+      <button class="btn" data-mode="other" id="btnOther">別の分野</button>
+    </div>
+    <div id="suggestBox"></div>
+  </div>
+
+  <details class="card history">
+    <summary class="label mono">HISTORY / 分析した記事 <span id="histCount"></span></summary>
+    <ol id="histList"></ol>
+    <button class="btn small ghost" id="btnClearHist">履歴を消す</button>
+  </details>
+</section>
+
+<!-- 設定 -->
+<section id="viewSettings" class="view" hidden>
+  <h2>設定</h2>
+  <label class="fld">Claude API キー
+    <input type="password" id="setKey" autocomplete="off" placeholder="sk-ant-...">
+  </label>
+  <label class="chk"><input type="checkbox" id="setRemember"> このブラウザに保存する（オフならタブを閉じると消える）</label>
+  <p class="muted small">キーはこのブラウザの中にだけ保存され、api.anthropic.com への通信にだけ使われます。自分専用のスマホでだけ保存してください。キーは <a href="https://console.anthropic.com/" target="_blank" rel="noopener">Claude Console</a> で発行できます。記事の読み込みと資料探しには、組織の設定で Web 取得と Web 検索が有効になっている必要があります。</p>
+  <label class="fld">モデル
+    <select id="setModel"></select>
+  </label>
+  <label class="fld">モデル名を直接指定（任意）
+    <input type="text" id="setModelCustom" placeholder="空なら上の選択を使う">
+  </label>
+  <label class="fld">偏りの計算に使う記事数
+    <input type="number" id="setKeep" min="5" max="200" step="5">
+  </label>
+  <div class="row">
+    <button class="btn primary" id="btnSave">保存</button>
+    <button class="btn ghost" id="btnCancel">戻る</button>
+  </div>
+  <p class="muted small">分析を押したとき（または共有メニューから開いたとき）だけ、記事の URL か貼った本文が Claude API に送られ、Claude がそのページを読み込みます。履歴はこのブラウザの中にだけ残ります。</p>
+  <button class="btn small danger" id="btnWipe">このブラウザの lite のデータをすべて消す</button>
+</section>
+
+<!-- 使い方 -->
+<section id="viewHelp" class="view" hidden>
+  <h2>iPhone の共有メニューから使う</h2>
+  <p class="muted">「ショートカット」アプリで一度だけ設定すると、Chrome や Safari、X などで記事を見ているときに、共有ボタンから1タップで lite に渡せます。</p>
+  <ol class="steps">
+    <li>「ショートカット」アプリを開き、右上の <b>＋</b> で新しいショートカットを作る</li>
+    <li>名前を <b>ironman-suit で見る</b> にする</li>
+    <li>画面下の <b>ⓘ（詳細）</b> を開き、<b>共有シートに表示</b> をオンにする</li>
+    <li>アクションを検索して <b>URL エンコード</b>（検索欄に「エンコード」）を追加する。入力は <b>ショートカットの入力</b></li>
+    <li><b>テキスト</b> アクションを追加し、次の文字を入れる。最後に、変数 <b>URL エンコードされたテキスト</b> を挿入する
+      <div class="copy-row"><code id="shortcutBase"></code><button class="btn small" id="btnCopyBase">コピー</button></div></li>
+    <li><b>URL を開く</b> アクションを追加する（入力はひとつ前の <b>テキスト</b>）</li>
+    <li>完了。記事を開いて共有ボタン → <b>ironman-suit で見る</b></li>
+  </ol>
+  <p class="muted small">アクションの名前は iOS のバージョンで少し違うことがあります。ショートカットはふだん使うブラウザ（多くは Safari）で開くので、API キーはそのブラウザで設定してください。ホーム画面に追加した lite とは保存場所が別になります。</p>
+  <h2>ホーム画面に置く</h2>
+  <p class="muted">Safari でこのページを開き、共有ボタン → <b>ホーム画面に追加</b>。アプリのように開けます。</p>
+  <button class="btn" id="btnHelpBack">戻る</button>
+</section>
+
+<footer class="foot mono">決めるのは、あなた。AI は位置と道を示すだけです。</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

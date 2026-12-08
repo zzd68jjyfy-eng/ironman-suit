@@ -2,7 +2,7 @@
 
 ## 1. GitHub Pages で lab を公開する
 
-このリポジトリには `.github/workflows/pages.yml` が入っています。`main` に push すると、`lab/` フォルダが GitHub Pages に公開されます。
+このリポジトリには `.github/workflows/pages.yml` が入っています。`main` に push すると、`lab/` がサイトのトップに、`lite-web/`（lite のスマホ版）が `/lite/` に公開されます。
 
 1. リポジトリが非公開（Private）なら、先に **Settings → General → Danger Zone → Change visibility** で公開（Public）にする（無料プランでは、非公開リポジトリから Pages を出せません）
 2. GitHub のリポジトリで **Settings → Pages** を開く

@@ -23,10 +23,10 @@ jobs:
         run: node scripts/sync-shared.mjs --check
       - name: Syntax check
         run: |
-          for f in shared/*.js lite/*.js lite/lib/*.js lab/js/*.js; do
+          for f in shared/*.js lite/*.js lite/lib/*.js lab/js/*.js lite-web/js/*.js; do
             node --input-type=module --check < "$f" || exit 1
           done
-          node -e "JSON.parse(require('fs').readFileSync('lite/manifest.json'))"
+          node -e "JSON.parse(require('fs').readFileSync('lite/manifest.json')); JSON.parse(require('fs').readFileSync('lite-web/manifest.webmanifest'))"
       - name: Install Playwright
         run: |
           pip install playwright
@@ -37,3 +37,4 @@ jobs:
           sleep 1
           python tests/lab.e2e.py
           python tests/lite.e2e.py
+          python tests/lite-web.e2e.py

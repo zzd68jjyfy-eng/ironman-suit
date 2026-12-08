@@ -1,9 +1,9 @@
-name: Deploy lab to GitHub Pages
+name: Deploy lab and lite web to GitHub Pages
 
 on:
   push:
     branches: [main]
-    paths: ['lab/**', '.github/workflows/pages.yml']
+    paths: ['lab/**', 'lite-web/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -24,8 +24,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Put lab at the top and the lite web version under /lite/
+        run: |
+          node scripts/sync-shared.mjs --check
+          mkdir -p _site
+          cp -R lab/. _site/
+          mkdir -p _site/lite
+          cp -R lite-web/. _site/lite/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: lab
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

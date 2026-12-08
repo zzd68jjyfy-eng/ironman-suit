@@ -8,6 +8,8 @@
 export const API_URL = 'https://api.anthropic.com/v1/messages';
 export const API_VERSION = '2023-06-01';
 export const WEB_SEARCH_TOOL = 'web_search_20250305';
+export const WEB_FETCH_TOOL = 'web_fetch_20250910';
+export const WEB_FETCH_BETA = 'web-fetch-2025-09-10';
 
 export const MODELS = [
   { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5（標準）' },
@@ -50,9 +52,12 @@ function friendly(status, type, msg) {
  * Returns { text, content, searchResults: [{url,title,page_age}], usage }.
  */
 export async function callClaude({ apiKey, model, system, messages, maxTokens = 4096,
-                                   webSearch = 0, signal, fetchImpl = fetch }) {
+                                   webSearch = 0, webFetch = 0, fetchMaxTokens = 20000, signal, fetchImpl = fetch }) {
   if (!apiKey) throw new ClaudeError('APIキーが設定されていません。', { type: 'no_key' });
-  const tools = webSearch > 0 ? [{ type: WEB_SEARCH_TOOL, name: 'web_search', max_uses: webSearch }] : undefined;
+  const toolList = [];
+  if (webSearch > 0) toolList.push({ type: WEB_SEARCH_TOOL, name: 'web_search', max_uses: webSearch });
+  if (webFetch > 0) toolList.push({ type: WEB_FETCH_TOOL, name: 'web_fetch', max_uses: webFetch, max_content_tokens: fetchMaxTokens });
+  const tools = toolList.length ? toolList : undefined;
   let msgs = messages.slice();
   const allContent = [];
   const usage = { input_tokens: 0, output_tokens: 0, web_search_requests: 0 };
@@ -68,6 +73,7 @@ export async function callClaude({ apiKey, model, system, messages, maxTokens = 
           'x-api-key': apiKey,
           'anthropic-version': API_VERSION,
           'anthropic-dangerous-direct-browser-access': 'true',
+          ...(webFetch > 0 ? { 'anthropic-beta': WEB_FETCH_BETA } : {}),
         },
         body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: msgs, ...(tools ? { tools } : {}) }),
       });
@@ -96,7 +102,13 @@ export async function callClaude({ apiKey, model, system, messages, maxTokens = 
 
   const text = allContent.filter(b => b.type === 'text').map(b => b.text).join('');
   const searchResults = [];
+  const fetchResults = [];
   for (const b of allContent) {
+    if (b.type === 'web_fetch_tool_result') {
+      const c = b.content || {};
+      if (c.type === 'web_fetch_result') fetchResults.push({ url: c.url, ok: true, title: c.content?.title || '' });
+      else fetchResults.push({ url: '', ok: false, error: c.error_code || 'unknown' });
+    }
     if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) {
       for (const r of b.content) if (r.type === 'web_search_result') searchResults.push({ url: r.url, title: r.title, page_age: r.page_age || null });
     }
@@ -104,7 +116,7 @@ export async function callClaude({ apiKey, model, system, messages, maxTokens = 
       for (const c of b.citations) if (c.url) searchResults.push({ url: c.url, title: c.title || '', page_age: null });
     }
   }
-  return { text, content: allContent, searchResults: dedupeByUrl(searchResults), usage };
+  return { text, content: allContent, searchResults: dedupeByUrl(searchResults), fetchResults, usage };
 }
 
 export function dedupeByUrl(list) {
