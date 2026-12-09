@@ -1,10 +1,12 @@
-# ironman-suit
+# infoman-suit
+
+*infoman-suit = Information + Man + Suit。情報空間を飛ぶための、人が着るスーツ。*
 
 **情報空間を、自分の意思で飛ぶ。**
 
-おすすめに流されるうちに、似た情報だけに囲まれていく（フィルターバブル、エコーチェンバー）。ironman-suit は、その流れの舵を人の手に取り戻すための道具です。AI は「いまどこにいるか」と「どこへ行けるか」を示すだけで、何を採るかは人間が決めます。
+おすすめに流されるうちに、似た情報だけに囲まれていく（フィルターバブル、エコーチェンバー）。infoman-suit は、その流れの舵を人の手に取り戻すための道具です。AI は「いまどこにいるか」と「どこへ行けるか」を示すだけで、何を採るかは人間が決めます。
 
-| | ironman-suit **lite** | ironman-suit **lab** |
+| | infoman-suit **lite** | infoman-suit **lab** |
 |---|---|---|
 | 使う場面 | 毎日のネットサーフィン | 深く考えるとき |
 | 形 | Chrome 拡張（サイドパネル）と、スマホ用の Web 版 | ブラウザで動く Web アプリ |
@@ -25,7 +27,7 @@
 
 ## lab を使う
 
-**すぐ試す:** 公開されている lab（https://zzd68jjyfy-eng.github.io/ironman-suit/ ）を開き、「サンプルを開く」を押します。サンプルは架空の資料で、API キーなしで COA / COAA の採用・納得・切り替えを試せます。
+**すぐ試す:** 公開されている lab（https://zzd68jjyfy-eng.github.io/infoman-suit/ ）を開き、「サンプルを開く」を押します。サンプルは架空の資料で、API キーなしで COA / COAA の採用・納得・切り替えを試せます。
 
 **自分の問いで使う:**
 
@@ -45,11 +47,11 @@
 
 iPhone の Chrome や Safari は Chrome 拡張機能を読み込めないので、スマホには Web 版の lite があります。インストールは不要です。
 
-1. https://zzd68jjyfy-eng.github.io/ironman-suit/lite/ を開き、⚙ に API キーを入れる
+1. https://zzd68jjyfy-eng.github.io/infoman-suit/lite/ を開き、⚙ に API キーを入れる
 2. 記事の URL を貼って「この記事の位置を見る」。Claude が記事を読み込んで分野を判定します
 3. 読み込めないページ（JavaScript で表示するサイト、ログイン・有料のページ）は、本文をコピーして「本文を貼って分析する」に貼る
 
-**共有メニューから1タップで使う:** 「ショートカット」アプリで「ironman-suit で見る」を作ると、Chrome・Safari・X などの共有ボタンから記事を直接 lite に渡せます。作り方は lite の画面右上の **?** に載っています（URL エンコード → テキスト `https://zzd68jjyfy-eng.github.io/ironman-suit/lite/?q=` ＋ エンコードされたテキスト → URL を開く）。
+**共有メニューから1タップで使う:** 「ショートカット」アプリで「infoman-suit で見る」を作ると、Chrome・Safari・X などの共有ボタンから記事を直接 lite に渡せます。作り方は lite の画面右上の **?** に載っています（URL エンコード → テキスト `https://zzd68jjyfy-eng.github.io/infoman-suit/lite/?q=` ＋ エンコードされたテキスト → URL を開く）。
 
 Safari の共有ボタン →「ホーム画面に追加」で、アプリのように置けます。
 
@@ -57,10 +59,10 @@ Safari の共有ボタン →「ホーム画面に追加」で、アプリのよ
 
 ![lite](docs/images/lite.png)
 
-1. このリポジトリをダウンロード（緑の「Code」→「Download ZIP」）して展開するか、[Releases](../../releases) から `ironman-suit-lite-*.zip` を取って展開
+1. このリポジトリをダウンロード（緑の「Code」→「Download ZIP」）して展開するか、[Releases](../../releases) から `infoman-suit-lite-*.zip` を取って展開
 2. Chrome で `chrome://extensions` を開き、右上の「デベロッパー モード」をオン
 3. 「パッケージ化されていない拡張機能を読み込む」で `lite` フォルダを選ぶ
-4. ツールバーの ironman-suit アイコンを押すとサイドパネルが開く。⚙ から API キーを設定
+4. ツールバーの infoman-suit アイコンを押すとサイドパネルが開く。⚙ から API キーを設定
 5. 記事のページで「この記事の位置を見る」。偏りが見えたら、「反対の立場」「公式見解・一次資料」「別の分野」で、自分で選んで飛ぶ
 
 初めてのサイトで分析するとき、「このサイトのデータの読み取り」の許可を求められることがあります。許可したサイトの本文だけを、分析ボタンを押したときに読みます。
@@ -80,8 +82,8 @@ Safari の共有ボタン →「ホーム画面に追加」で、アプリのよ
 ビルドは不要です。どちらも素の HTML / CSS / JavaScript（ES modules）です。
 
 ```bash
-git clone https://github.com/zzd68jjyfy-eng/ironman-suit.git
-cd ironman-suit
+git clone https://github.com/zzd68jjyfy-eng/infoman-suit.git
+cd infoman-suit
 python3 -m http.server 8777
 # lab:  http://localhost:8777/lab/
 # lite（スマホ版）: http://localhost:8777/lite-web/
@@ -106,15 +108,14 @@ python3 tests/lite-web.e2e.py
 
 [MIT](LICENSE)
 
-「Iron Man」は Marvel の商標です。このプロジェクトは Marvel とは関係がなく、承認も受けていません。名前は「情報空間を飛ぶためのスーツ」という比喩として使っています。
 
 ---
 
 ## English summary
 
-**ironman-suit** helps people notice and steer out of filter bubbles. AI shows where you are and where you could go; a human decides what to adopt.
+**infoman-suit** helps people notice and steer out of filter bubbles. AI shows where you are and where you could go; a human decides what to adopt.
 
 - **lite** — a Chrome side-panel extension, plus a phone web version (`/lite/` on GitHub Pages) that reads articles with Claude's web fetch tool and can be opened from the iOS share sheet via a Shortcut. Classifies the article you are reading into four fields (L1 academic & primary sources, L2 markets & household reality, L3 norms, policy & institutions, L4 public opinion & narratives), shows your recent reading bias, and finds opposite views, primary sources, or other fields via Claude's web search.
 - **lab** — a static web app (GitHub Pages). β question → α four-field source map gathered by web search → two reasoned paths (COA / COAA) → a human adopts, agrees step by step, or re-branches → γ conclusion. Every decision is logged and exportable as Markdown or JSON.
 
-Both run entirely in the browser with your own Claude API key. No server, no tracking. MIT licensed. Not affiliated with Marvel.
+Both run entirely in the browser with your own Claude API key. No server, no tracking. MIT licensed.

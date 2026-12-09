@@ -1,9 +1,9 @@
-// Prompts used by ironman-suit lite.
+// Prompts used by infoman-suit lite.
 import { FIELDS } from './claude.js';
 
 const fieldList = Object.entries(FIELDS).map(([k, f]) => `- ${k}「${f.name}」: ${f.hint}`).join('\n');
 
-export const CLASSIFY_SYSTEM = `あなたは ironman-suit lite の分析係です。読者がいま読んでいる記事が、情報空間の4つの分野のどこにあるかを判定します。
+export const CLASSIFY_SYSTEM = `あなたは infoman-suit lite の分析係です。読者がいま読んでいる記事が、情報空間の4つの分野のどこにあるかを判定します。
 4つの分野:
 ${fieldList}
 
@@ -38,7 +38,7 @@ export const SUGGEST_MODES = {
   other:    { label: '別の分野', ask: (c, target) => `テーマ「${c.topic}」について、分野 ${target}「${FIELDS[target].name}」（${FIELDS[target].hint}）に当たる記事や資料` },
 };
 
-export const SUGGEST_SYSTEM = `あなたは ironman-suit lite の案内係です。読者が自分の意思で別の視点へ移れるよう、実在する資料を Web 検索で探して示します。
+export const SUGGEST_SYSTEM = `あなたは infoman-suit lite の案内係です。読者が自分の意思で別の視点へ移れるよう、実在する資料を Web 検索で探して示します。
 - 必ず web_search ツールで検索し、検索結果に実際に出てきたURLだけを使ってください。URLを推測で作ってはいけません。
 - 読者の記事と同じ言語の資料を優先し、見つからなければ英語の資料でもかまいません。
 - どの資料が正しいかの判定はしません。何が読めるのかを短く伝えます。

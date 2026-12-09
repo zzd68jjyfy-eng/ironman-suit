@@ -54,7 +54,7 @@ async def main():
         # first visit: welcome, then the key
         await pg.goto(BASE); await pg.wait_for_timeout(300)
         assert await pg.is_visible("#viewWelcome")
-        await pg.click("#btnWelcomeHelp"); assert "ironman-suit で見る" in await pg.inner_text("#viewHelp")
+        await pg.click("#btnWelcomeHelp"); assert "infoman-suit で見る" in await pg.inner_text("#viewHelp")
         base = await pg.inner_text("#shortcutBase"); assert base.endswith("/lite-web/?q="), base
         if SHOTS: await pg.screenshot(path=f"{SHOTS}/litew-0-help.png", full_page=True)
         await pg.click("#btnHelpBack"); await pg.click("#btnWelcomeSettings")

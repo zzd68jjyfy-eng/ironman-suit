@@ -1,6 +1,6 @@
 {
-  "name": "ironman-suit lite",
-  "short_name": "ironman lite",
+  "name": "infoman-suit lite",
+  "short_name": "infoman lite",
   "description": "読んでいる記事が4分野のどこにあるかと、最近の閲覧の偏りを見せ、別の視点や一次資料へ案内します。",
   "lang": "ja",
   "start_url": "./",

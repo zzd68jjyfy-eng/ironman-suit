@@ -7,7 +7,7 @@
 1. リポジトリが非公開（Private）なら、先に **Settings → General → Danger Zone → Change visibility** で公開（Public）にする（無料プランでは、非公開リポジトリから Pages を出せません）
 2. GitHub のリポジトリで **Settings → Pages** を開く
 3. **Build and deployment → Source** を **GitHub Actions** にする
-4. **Actions** タブで（失敗していたら「Re-run all jobs」）「Deploy lab to GitHub Pages」が緑になれば完了。URL は `https://<あなたのID>.github.io/ironman-suit/`
+4. **Actions** タブで（失敗していたら「Re-run all jobs」）「Deploy lab to GitHub Pages」が緑になれば完了。URL は `https://<あなたのID>.github.io/infoman-suit/`
 
 ## 2. lite を配る（ZIP）
 
@@ -35,7 +35,6 @@ git push origin v0.1.0
 
 ストアに出す前に確認すること:
 
-- **名前:** 「Iron Man」は Marvel の商標です。ストアでは名前に他社の商標が入っていると審査で止まることがあります。必要なら、ストア用の名前を別に考えてください（`manifest.json` の `name`）。
 - **リモートコード:** lite は外部のスクリプトを読み込まず、すべて ZIP の中のコードで動きます（Manifest V3 の要件を満たします）。
 
 ## 4. 新しいバージョンを出す

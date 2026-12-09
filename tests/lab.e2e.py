@@ -1,4 +1,4 @@
-"""End-to-end check of ironman-suit lab with a mocked Claude API.
+"""End-to-end check of infoman-suit lab with a mocked Claude API.
 
 Run from the repo root:
     python3 -m http.server 8777 &   # serves the repo

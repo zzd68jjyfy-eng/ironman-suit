@@ -1,9 +1,9 @@
-// Prompts used by ironman-suit lab.
+// Prompts used by infoman-suit lab.
 import { FIELDS } from './claude.js';
 
 const fieldList = Object.entries(FIELDS).map(([k, f]) => `- ${k}「${f.name}」: ${f.hint}`).join('\n');
 
-const PRINCIPLES = `ironman-suit lab の原則:
+const PRINCIPLES = `infoman-suit lab の原則:
 - 決めるのは人間です。あなたは材料と道筋を示すだけで、どちらが正しいかの判定や、読者を説得することはしません。
 - 資料の分野は「その資料自体がどの種類の情報源か」で決めます（例: 論文を紹介するSNS投稿は L4、省庁の発表は L3）。
 - 4つの分野:

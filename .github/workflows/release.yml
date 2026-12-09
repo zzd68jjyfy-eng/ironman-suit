@@ -23,16 +23,16 @@ jobs:
       - name: Zip the extension
         run: |
           node scripts/sync-shared.mjs --check
-          cd lite && zip -r "../ironman-suit-lite-${TAG}.zip" . -x '.*'
+          cd lite && zip -r "../infoman-suit-lite-${TAG}.zip" . -x '.*'
       - name: Publish the release (or attach the ZIP to one made on github.com)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          zip="ironman-suit-lite-${TAG}.zip"
+          zip="infoman-suit-lite-${TAG}.zip"
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" "$zip" --clobber
           else
             gh release create "${TAG}" "$zip" \
-              --title "ironman-suit ${TAG}" \
+              --title "infoman-suit ${TAG}" \
               --notes "lite: ZIP を展開し、chrome://extensions の「パッケージ化されていない拡張機能を読み込む」で入れてください。lab: GitHub Pages で公開されています。"
           fi

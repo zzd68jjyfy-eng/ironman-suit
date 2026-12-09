@@ -1,6 +1,6 @@
-# プライバシー（ironman-suit lite / lite スマホ版 / lab）
+# プライバシー（infoman-suit lite / lite スマホ版 / lab）
 
-ironman-suit にはサーバーがありません。開発者が利用者のデータを受け取ることはありません。
+infoman-suit にはサーバーがありません。開発者が利用者のデータを受け取ることはありません。
 
 ## 保存するもの（利用者のブラウザの中だけ）
 

@@ -398,8 +398,8 @@ $('btnGather').onclick = gather;
 $('btnCoa').onclick = genCoa;
 $('btnSettings').onclick = openSettings;
 $('btnExport').onclick = () => $('dlgExport').showModal();
-$('btnExportMd').onclick = () => { const q = cur(); if (q) download(`ironman-suit-lab_${safeName(q.beta.question)}.md`, toMarkdown(q), 'text/markdown'); };
-$('btnExportJson').onclick = () => { const q = cur(); if (q) download(`ironman-suit-lab_${safeName(q.beta.question)}.json`, JSON.stringify({ format: 'ironman-suit-lab', version: 1, inquiry: q }, null, 2), 'application/json'); };
+$('btnExportMd').onclick = () => { const q = cur(); if (q) download(`infoman-suit-lab_${safeName(q.beta.question)}.md`, toMarkdown(q), 'text/markdown'); };
+$('btnExportJson').onclick = () => { const q = cur(); if (q) download(`infoman-suit-lab_${safeName(q.beta.question)}.json`, JSON.stringify({ format: 'infoman-suit-lab', version: 1, inquiry: q }, null, 2), 'application/json'); };
 $('btnImport').onclick = () => $('fileImport').click();
 $('fileImport').onchange = async (e) => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
@@ -409,7 +409,7 @@ $('fileImport').onchange = async (e) => {
     q.id = uid(); q.opened ||= {}; q.log ||= [];
     q.log.push({ ts: Date.now(), actor: 'human', text: `ファイル「${file.name}」から読み込んだ` });
     state.inquiries.push(q); state.currentId = q.id; selected = null; persist(q); render(); toast('読み込みました。');
-  } catch { toast('ironman-suit lab の JSON ではないようです。', true); }
+  } catch { toast('infoman-suit lab の JSON ではないようです。', true); }
 };
 $('btnSample').onclick = async () => {
   try {

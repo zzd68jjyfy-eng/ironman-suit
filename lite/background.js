@@ -1,4 +1,4 @@
-// ironman-suit lite: the toolbar button opens the side panel.
+// infoman-suit lite: the toolbar button opens the side panel.
 chrome.runtime.onInstalled.addListener(() => {
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
 });

@@ -1,4 +1,4 @@
-"""Checks ironman-suit lite's side panel as a plain page, with a mocked Claude API.
+"""Checks infoman-suit lite's side panel as a plain page, with a mocked Claude API.
 (Outside Chrome's extension runtime the panel uses localStorage and a fake tab.)
 
     python3 -m http.server 8777 &

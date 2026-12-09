@@ -1,4 +1,4 @@
-// ironman-suit shared Claude API client.
+// infoman-suit shared Claude API client.
 // The canonical copy lives in shared/. scripts/sync-shared.mjs copies it into
 // lite/lib/ and lab/js/ (a Chrome extension cannot import files outside its folder).
 //

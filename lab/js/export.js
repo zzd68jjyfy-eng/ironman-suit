@@ -7,7 +7,7 @@ export function toMarkdown(inq) {
   const nodes = inq.alpha.nodes;
   const ref = (ids) => ids.map((id) => `[${id}]`).join(' ');
   const L = [];
-  L.push(`# ${inq.beta.question}`, '', `ironman-suit lab の記録（${t(Date.now())} 書き出し）`, '');
+  L.push(`# ${inq.beta.question}`, '', `infoman-suit lab の記録（${t(Date.now())} 書き出し）`, '');
   L.push('## β 探究の意図', '', `- 問い: ${inq.beta.question}`);
   if (inq.beta.intent) L.push(`- 決めたいこと: ${inq.beta.intent}`);
   if (inq.beta.prior) L.push(`- 探究を始めたときの考え: ${inq.beta.prior}`);
