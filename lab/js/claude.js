@@ -34,8 +34,8 @@ export const PROVIDERS = {
     keyUrl: 'https://platform.openai.com/api-keys', keyName: 'OpenAI Platform', keyHint: 'sk-...',
     searchNote: 'Web 検索は OpenAI の Responses API の web_search を使います（利用料がかかります）。',
     models: [
-      { id: 'gpt-5.6-sol', label: 'GPT-5.6 Sol（標準）' },
-      { id: 'gpt-5.6-luna', label: 'GPT-5.6 Luna（速い・安い）' },
+      { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol（標準）' },
+      { id: 'gpt-6-luna', label: 'GPT-6 Luna（速い・安い）' },
       { id: 'gpt-6.2-astra', label: 'GPT-6.2 Astra（高精度）' },
     ],
   },
@@ -44,9 +44,9 @@ export const PROVIDERS = {
     keyUrl: 'https://aistudio.google.com/apikey', keyName: 'Google AI Studio', keyHint: 'AIza...',
     searchNote: 'Web 検索は Google 検索によるグラウンディングを使います（無料枠では使えない場合があります）。',
     models: [
-      { id: 'gemini-flash-latest', label: 'Gemini Flash（標準）' },
-      { id: 'gemini-flash-lite-latest', label: 'Gemini Flash-Lite（速い・安い）' },
-      { id: 'gemini-pro-latest', label: 'Gemini Pro（高精度）' },
+      { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash（標準）' },
+      { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite（速い・安い）' },
+      { id: 'gemini-4-argon', label: 'Gemini 4 Argon（高精度）' },
     ],
   },
 };

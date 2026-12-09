@@ -40,10 +40,10 @@ const reply = (body, status = 200) => async (url, init) => { reply.last = { url,
     groundingMetadata: { groundingChunks: [{ web: { uri: 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/AAA', title: 'mext.go.jp' } }], webSearchQueries: ['q1'] },
     urlContextMetadata: { urlMetadata: [{ retrievedUrl: 'https://example.org/art', urlRetrievalStatus: 'URL_RETRIEVAL_STATUS_SUCCESS' }] } }],
     usageMetadata: { promptTokenCount: 5, candidatesTokenCount: 6, thoughtsTokenCount: 7 } });
-  const r = await callClaudeJson({ provider: 'gemini', apiKey: 'AIza-x', model: 'gemini-flash-latest', system: 'SYS', maxTokens: 500, webSearch: 3, webFetch: 1,
+  const r = await callClaudeJson({ provider: 'gemini', apiKey: 'AIza-x', model: 'gemini-3.8-flash', system: 'SYS', maxTokens: 500, webSearch: 3, webFetch: 1,
     messages: [{ role: 'user', content: 'hi' }, { role: 'assistant', content: 'yo' }, { role: 'user', content: 'again' }], fetchImpl: f });
   const { url, init, body } = reply.last;
-  assert.equal(url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent');
+  assert.equal(url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent');
   assert.equal(init.headers['x-goog-api-key'], 'AIza-x');
   assert.deepEqual(body.tools, [{ google_search: {} }, { url_context: {} }]);
   assert.deepEqual(body.contents.map((c) => c.role), ['user', 'model', 'user']);
