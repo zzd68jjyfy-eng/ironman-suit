@@ -1,4 +1,4 @@
-import { callClaudeJson, verifyUrls, MODELS, FIELDS } from './claude.js';
+import { callClaudeJson, verifyUrls, PROVIDERS, providerOf, modelsFor, defaultModel, keyNote, FIELDS } from './claude.js';
 import { ALPHA_SYSTEM, alphaUser, alphaMoreUser, COA_SYSTEM, coaUser, REBRANCH_SYSTEM, rebranchUser } from './prompts.js';
 import { load, save, wipe, newInquiry, uid } from './store.js';
 import { drawMap } from './map.js';
@@ -30,7 +30,7 @@ function toast(msg, err) {
 
 function needKey() {
   if (state.apiKey) return false;
-  toast('Claude API キーを設定してください（右上の ⚙）。', true); openSettings(); return true;
+  toast('AI の API キーを設定してください（右上の ⚙）。', true); openSettings(); return true;
 }
 
 async function withBusy(btn, fn) {
@@ -259,7 +259,7 @@ async function gather() {
   const hasLogic = !!inq.logic;
   if (inq.alpha.nodes.some((n) => !n.userAdded) && !confirm(`AI が集めた資料を入れ替えます。人間が足した資料は残ります。${hasLogic ? '\n採用中の道筋と結論はいったん外れます（記録は残ります）。' : ''}`)) return;
   await withBusy($('btnGather'), async () => {
-    const r = await callClaudeJson({ apiKey: state.apiKey, model: model(), system: ALPHA_SYSTEM, maxTokens: 8000,
+    const r = await callClaudeJson({ provider: state.settings.provider, apiKey: state.apiKey, model: model(), system: ALPHA_SYSTEM, maxTokens: 8000,
       webSearch: state.settings.searches, messages: [{ role: 'user', content: alphaUser(inq.beta) }] });
     const keep = inq.alpha.nodes.filter((n) => n.userAdded), keepIds = new Set(keep.map((n) => n.id));
     inq.alpha = { nodes: keep, relations: inq.alpha.relations.filter((x) => keepIds.has(x.a) && keepIds.has(x.b)) };
@@ -284,7 +284,7 @@ async function addSource(mode, data) {
   }
   if (needKey()) return;
   await withBusy($('btnAddSource'), async () => {
-    const r = await callClaudeJson({ apiKey: state.apiKey, model: model(), system: ALPHA_SYSTEM, maxTokens: 4000, webSearch: 3,
+    const r = await callClaudeJson({ provider: state.settings.provider, apiKey: state.apiKey, model: model(), system: ALPHA_SYSTEM, maxTokens: 4000, webSearch: 3,
       messages: [{ role: 'user', content: alphaMoreUser(inq.beta, data.field, inq.alpha.nodes) }] });
     const added = mergeNodes(inq, r.json, r.searchResults);
     if (!added.length) throw new Error('この分野では資料が見つかりませんでした。');
@@ -304,7 +304,7 @@ async function genCoa() {
   if (inq.logic && !confirm('道筋を出し直すと、採用中の論理はいったん外れます（記録は残ります）。')) return;
   await withBusy($('btnCoa'), async () => {
     const nodes = live(inq), ids = new Set(nodes.map((n) => n.id));
-    const r = await callClaudeJson({ apiKey: state.apiKey, model: model(), system: COA_SYSTEM, maxTokens: 4000,
+    const r = await callClaudeJson({ provider: state.settings.provider, apiKey: state.apiKey, model: model(), system: COA_SYSTEM, maxTokens: 4000,
       messages: [{ role: 'user', content: coaUser(inq.beta, nodes) }] });
     const COA = cleanPath(r.json.COA, ids), COAA = cleanPath(r.json.COAA, ids);
     if (!COA || !COAA) throw new Error('2つの道筋を作れませんでした。もう一度お試しください。');
@@ -336,7 +336,7 @@ async function rebranch(i, reason, btn) {
   const L = inq.logic, kept = L.steps.slice(0, i), disputed = L.steps[i];
   await withBusy(btn, async () => {
     const nodes = live(inq), ids = new Set(nodes.map((n) => n.id));
-    const r = await callClaudeJson({ apiKey: state.apiKey, model: model(), system: REBRANCH_SYSTEM, maxTokens: 3000,
+    const r = await callClaudeJson({ provider: state.settings.provider, apiKey: state.apiKey, model: model(), system: REBRANCH_SYSTEM, maxTokens: 3000,
       messages: [{ role: 'user', content: rebranchUser(inq.beta, nodes, kept, disputed, reason) }] });
     const steps = (r.json.steps || []).map((s) => ({ claim: String(s.claim || ''), nodes: (s.nodes || []).filter((id) => ids.has(id)), source: 'rebranch', status: 'pending', note: '' })).filter((s) => s.claim);
     if (!steps.length) throw new Error('組み直せませんでした。理由を少し具体的にして、もう一度お試しください。');
@@ -357,19 +357,39 @@ function switchPath(i, reason) {
 }
 
 /* ======================= dialogs & misc ======================= */
+let draftKeys = {}, prevProvider = 'claude';
+function fillModels(f, provider, selected) {
+  const list = modelsFor(provider);
+  f.model.innerHTML = list.map((m) => `<option value="${m.id}">${esc(m.label)}</option>`).join('');
+  f.model.value = list.some((m) => m.id === selected) ? selected : list[0].id;
+}
+function fillProvider(f, provider) {
+  f.provider.value = provider;
+  f.apiKey.value = draftKeys[provider] || ''; f.apiKey.placeholder = providerOf(provider).keyHint;
+  $('setKeyLabel').textContent = providerOf(provider).short + ' API キー';
+  $('setKeyNote').innerHTML = 'このページの運営者を含め、ほかのどこにも送られません。' + keyNote(provider);
+}
 function openSettings() {
   const f = $('formSettings');
-  f.apiKey.value = state.apiKey; f.remember.checked = state.settings.remember;
-  f.model.innerHTML = MODELS.map((m) => `<option value="${m.id}">${esc(m.label)}</option>`).join('');
-  f.model.value = MODELS.some((m) => m.id === state.settings.model) ? state.settings.model : MODELS[0].id;
+  draftKeys = { ...state.keys }; prevProvider = state.settings.provider;
+  f.provider.innerHTML = Object.entries(PROVIDERS).map(([id, v]) => `<option value="${id}">${esc(v.label)}</option>`).join('');
+  fillProvider(f, state.settings.provider); fillModels(f, state.settings.provider, state.settings.model);
+  f.remember.checked = state.settings.remember;
   f.modelCustom.value = state.settings.modelCustom; f.searches.value = state.settings.searches;
   $('dlgSettings').showModal();
 }
+$('formSettings').provider.addEventListener('change', () => {
+  const f = $('formSettings');
+  draftKeys[prevProvider] = f.apiKey.value.trim();
+  const p = f.provider.value; prevProvider = p;
+  fillProvider(f, p); fillModels(f, p, defaultModel(p, 'main')); f.modelCustom.value = '';
+});
 $('dlgSettings').addEventListener('close', () => {
   if ($('dlgSettings').returnValue !== 'ok') return;
-  const f = $('formSettings');
-  state.apiKey = f.apiKey.value.trim();
-  state.settings = { ...state.settings, remember: f.remember.checked, model: f.model.value, modelCustom: f.modelCustom.value.trim(),
+  const f = $('formSettings'), provider = f.provider.value;
+  draftKeys[provider] = f.apiKey.value.trim();
+  state.keys = draftKeys; state.apiKey = state.keys[provider] || '';
+  state.settings = { ...state.settings, provider, remember: f.remember.checked, model: f.model.value, modelCustom: f.modelCustom.value.trim(),
     searches: Math.max(1, Math.min(20, Number(f.searches.value) || 8)) };
   persist(); toast('設定を保存しました。');
 });

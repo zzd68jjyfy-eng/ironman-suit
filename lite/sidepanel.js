@@ -1,9 +1,9 @@
-import { callClaudeJson, verifyUrls, MODELS, FIELDS, ClaudeError } from './lib/claude.js';
+import { callClaudeJson, verifyUrls, PROVIDERS, providerOf, modelsFor, defaultModel, keyNote, FIELDS, ClaudeError } from './lib/claude.js';
 import { CLASSIFY_SYSTEM, classifyUser, SUGGEST_SYSTEM, suggestUser, SUGGEST_MODES } from './lib/prompts.js';
 
 const $ = (id) => document.getElementById(id);
 const FIELD_KEYS = ['L1', 'L2', 'L3', 'L4'];
-const DEFAULTS = { apiKey: '', model: 'claude-haiku-5-5', modelCustom: '', autoAnalyze: false, keep: 30 };
+const DEFAULTS = { provider: 'claude', keys: {}, model: 'claude-haiku-5-5', modelCustom: '', autoAnalyze: false, keep: 30 };
 
 /* ---------- environment: Chrome extension, or a plain page for development/tests ---------- */
 const isExt = typeof chrome !== 'undefined' && !!chrome.storage?.local;
@@ -71,6 +71,8 @@ let current = null;     // { tab, analysis }
 let busy = false;
 
 const model = () => settings.modelCustom.trim() || settings.model;
+const apiKey = () => settings.keys?.[settings.provider] || '';
+const ai = () => ({ provider: settings.provider, apiKey: apiKey(), model: model() });
 
 function show(view) {
   for (const v of ['viewWelcome', 'viewMain', 'viewSettings']) $(v).hidden = v !== view;
@@ -154,7 +156,7 @@ async function refreshTab() {
   $('suggestBox').innerHTML = '';
   $('btnAnalyze').textContent = cached ? 'もう一度分析する' : 'この記事の位置を見る';
   drawResult(cached);
-  if (!cached && settings.autoAnalyze && settings.apiKey && /^https?:/.test(tab.url || '')) analyze();
+  if (!cached && settings.autoAnalyze && apiKey() && /^https?:/.test(tab.url || '')) analyze();
 }
 
 /* ---------- actions ---------- */
@@ -165,7 +167,7 @@ async function analyze() {
   try {
     const page = await readPage(current.tab);
     const { json } = await callClaudeJson({
-      apiKey: settings.apiKey, model: model(), system: CLASSIFY_SYSTEM, maxTokens: 800,
+      ...ai(), system: CLASSIFY_SYSTEM, maxTokens: 800,
       messages: [{ role: 'user', content: classifyUser(page) }],
     });
     if (!FIELDS[json.field]) throw new ClaudeError('分野を判定できませんでした。');
@@ -192,7 +194,7 @@ async function suggest(mode, target) {
   $('suggestBox').innerHTML = `<div class="loading">「${SUGGEST_MODES[mode].label}」の資料を探しています</div>`;
   try {
     const { json, searchResults } = await callClaudeJson({
-      apiKey: settings.apiKey, model: model(), system: SUGGEST_SYSTEM, maxTokens: 2000, webSearch: 3,
+      ...ai(), system: SUGGEST_SYSTEM, maxTokens: 2000, webSearch: 3,
       messages: [{ role: 'user', content: suggestUser(mode, a, target) }],
     });
     const items = verifyUrls((json.items || []).filter((i) => i && i.url).slice(0, 3), searchResults);
@@ -213,24 +215,44 @@ async function suggest(mode, target) {
 }
 
 /* ---------- settings ---------- */
+let draftKeys = {};
+let prevProvider = 'claude';
+function fillModels(provider, selected) {
+  const list = modelsFor(provider);
+  $('setModel').innerHTML = list.map((m) => `<option value="${m.id}">${esc(m.label)}</option>`).join('');
+  $('setModel').value = list.some((m) => m.id === selected) ? selected : list[1].id;
+}
+function fillProvider(provider) {
+  $('setProvider').value = provider;
+  $('setKey').value = draftKeys[provider] || ''; $('setKey').placeholder = providerOf(provider).keyHint;
+  $('setKeyLabel').textContent = providerOf(provider).short + ' API キー';
+  $('setKeyNote').innerHTML = 'キーはこのブラウザの中（拡張機能の保存領域）にだけ保存されます。' + keyNote(provider);
+}
 function openSettings() {
-  $('setKey').value = settings.apiKey;
-  $('setModel').innerHTML = MODELS.map((m) => `<option value="${m.id}">${esc(m.label)}</option>`).join('');
-  $('setModel').value = MODELS.some((m) => m.id === settings.model) ? settings.model : MODELS[1].id;
+  draftKeys = { ...(settings.keys || {}) }; prevProvider = settings.provider;
+  $('setProvider').innerHTML = Object.entries(PROVIDERS).map(([id, v]) => `<option value="${id}">${esc(v.label)}</option>`).join('');
+  fillProvider(settings.provider); fillModels(settings.provider, settings.model);
   $('setModelCustom').value = settings.modelCustom;
   $('setAuto').checked = settings.autoAnalyze;
   $('setKeep').value = settings.keep;
   show('viewSettings');
 }
+$('setProvider').onchange = () => {
+  draftKeys[prevProvider] = $('setKey').value.trim();
+  const p = $('setProvider').value; prevProvider = p;
+  fillProvider(p); fillModels(p, defaultModel(p, 'fast')); $('setModelCustom').value = '';
+};
 async function saveSettings() {
-  settings = { ...settings, apiKey: $('setKey').value.trim(), model: $('setModel').value,
+  const provider = $('setProvider').value;
+  draftKeys[provider] = $('setKey').value.trim();
+  settings = { ...settings, provider, keys: draftKeys, model: $('setModel').value,
     modelCustom: $('setModelCustom').value.trim(), autoAnalyze: $('setAuto').checked,
     keep: Math.max(5, Math.min(200, Number($('setKeep').value) || 30)) };
   await store.set('settings', settings);
   enterMain();
 }
 function enterMain() {
-  if (!settings.apiKey) return show('viewWelcome');
+  if (!apiKey()) return show('viewWelcome');
   show('viewMain'); drawBias(); drawHistory(); refreshTab();
 }
 
@@ -252,6 +274,7 @@ if (isExt) {
 
 (async () => {
   settings = { ...DEFAULTS, ...(await store.get('settings', {})) };
+  if (settings.apiKey) { settings.keys = { ...settings.keys, claude: settings.keys?.claude || settings.apiKey }; delete settings.apiKey; await store.set('settings', settings); }
   history = await store.get('history', []);
   enterMain();
 })();

@@ -106,9 +106,10 @@
 <dialog id="dlgSettings">
   <form method="dialog" id="formSettings">
     <h3>設定</h3>
-    <label>Claude API キー<input name="apiKey" type="password" autocomplete="off" placeholder="sk-ant-..."></label>
+    <label>使うAI<select name="provider"></select></label>
+    <label><span id="setKeyLabel">API キー</span><input name="apiKey" type="password" autocomplete="off"></label>
     <label class="chk"><input type="checkbox" name="remember"> このブラウザに保存する（オフならタブを閉じると消える）</label>
-    <p class="muted small">キーは api.anthropic.com への通信にだけ使います。このページの運営者を含め、ほかのどこにも送られません。キーは <a href="https://console.anthropic.com/" target="_blank" rel="noopener">Claude Console</a> で発行できます。Web 検索を使うには、組織の設定で Web 検索が有効になっている必要があります。</p>
+    <p class="muted small" id="setKeyNote"></p>
     <label>モデル<select name="model"></select></label>
     <label>モデル名を直接指定（任意）<input name="modelCustom" placeholder="空なら上の選択を使う"></label>
     <label>1回の「集める」で検索する最大回数<input name="searches" type="number" min="1" max="20"></label>

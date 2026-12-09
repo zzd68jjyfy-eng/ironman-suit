@@ -27,7 +27,7 @@
 <section id="viewWelcome" class="view" hidden>
   <h1>情報空間の、いまの位置を見る。</h1>
   <p class="muted">読んでいる記事が「学術・市場・政策・世論」のどこにあるかと、最近の閲覧の偏りを表示し、別の立場や一次資料へ案内します。</p>
-  <p class="muted">分析には Claude API を使います。お持ちの API キーを設定してください。</p>
+  <p class="muted">分析には AI の API（Claude / ChatGPT / Gemini）を使います。お持ちの API キーを設定してください。</p>
   <button class="btn primary" id="btnWelcomeSettings">API キーを設定する</button>
   <button class="btn ghost" id="btnWelcomeHelp">iPhone の共有メニューから使うには</button>
 </section>
@@ -90,11 +90,14 @@
 <!-- 設定 -->
 <section id="viewSettings" class="view" hidden>
   <h2>設定</h2>
-  <label class="fld">Claude API キー
-    <input type="password" id="setKey" autocomplete="off" placeholder="sk-ant-...">
+  <label class="fld">使うAI
+    <select id="setProvider"></select>
+  </label>
+  <label class="fld"><span id="setKeyLabel">API キー</span>
+    <input type="password" id="setKey" autocomplete="off">
   </label>
   <label class="chk"><input type="checkbox" id="setRemember"> このブラウザに保存する（オフならタブを閉じると消える）</label>
-  <p class="muted small">キーはこのブラウザの中にだけ保存され、api.anthropic.com への通信にだけ使われます。自分専用のスマホでだけ保存してください。キーは <a href="https://console.anthropic.com/" target="_blank" rel="noopener">Claude Console</a> で発行できます。記事の読み込みと資料探しには、組織の設定で Web 取得と Web 検索が有効になっている必要があります。</p>
+  <p class="muted small" id="setKeyNote"></p>
   <label class="fld">モデル
     <select id="setModel"></select>
   </label>
@@ -108,7 +111,7 @@
     <button class="btn primary" id="btnSave">保存</button>
     <button class="btn ghost" id="btnCancel">戻る</button>
   </div>
-  <p class="muted small">分析を押したとき（または共有メニューから開いたとき）だけ、記事の URL か貼った本文が Claude API に送られ、Claude がそのページを読み込みます。履歴はこのブラウザの中にだけ残ります。</p>
+  <p class="muted small">分析を押したとき（または共有メニューから開いたとき）だけ、記事の URL か貼った本文が、選んだAI（Claude / ChatGPT / Gemini）のAPIに送られ、AI がそのページを読み込みます。履歴はこのブラウザの中にだけ残ります。</p>
   <button class="btn small danger" id="btnWipe">このブラウザの lite のデータをすべて消す</button>
 </section>
 

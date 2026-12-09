@@ -31,7 +31,7 @@
 
 **自分の問いで使う:**
 
-1. 右上の ⚙ から Claude API キーを入れる（[Claude Console](https://console.anthropic.com/) で発行）
+1. 右上の ⚙ で使う AI（Claude / ChatGPT / Gemini）を選び、その API キーを入れる（[Claude Console](https://console.anthropic.com/) / [OpenAI Platform](https://platform.openai.com/api-keys) / [Google AI Studio](https://aistudio.google.com/apikey) で発行）
 2. 「＋ 新しい問い」で β を立てる
 3. 「情報空間を集める」— AI が Web 検索で4分野の実在する資料を集める（検索結果に無かった URL には印がつく）
 4. 資料を開く・除外する・分野を付け替える・自分の資料を足す（ここは人間の仕事）
@@ -71,11 +71,13 @@ Safari の共有ボタン →「ホーム画面に追加」で、アプリのよ
 
 ## API キーと費用、データの扱い
 
-- lite も lab も、使う人が自分の Claude API キーを入れて使います。利用料はそのキーの持ち主に請求されます。Web 検索は検索1回ごとにも料金がかかります（[料金](https://www.anthropic.com/pricing)）。
-- Web 検索を使うには、API の組織設定で Web 検索が有効になっている必要があります。スマホ版 lite で記事を読み込むには、Web 取得（web fetch）も有効になっている必要があります。
-- キー・履歴・問いと記録は、使っている人のブラウザの中にだけ保存されます。サーバーはありません。ブラウザから直接 `api.anthropic.com` に送るのは、ボタンを押したときの記事の抜粋・問い・資料の情報だけです。詳しくは [PRIVACY.md](PRIVACY.md)。
+- lite も lab も、使う人が **自分の API キー**（Claude / ChatGPT（OpenAI）/ Gemini のどれか）を入れて使います。利用料はそのキーの持ち主に請求されます。Web 検索は検索1回ごとにも料金がかかります。
+- Web 検索・記事の読み込みは各社の機能を使います（Claude: web_search / web_fetch、ChatGPT: Responses API の web_search、Gemini: Google 検索グラウンディング / URL コンテキスト）。API の組織設定やプラン（Gemini の無料枠など）で無効なことがあります。
+- Gemini は検索結果の出典が「サイト名つきの中継リンク」で返るため、AI が示した URL の確認は「同じサイトの結果があるか」で行います（Claude / ChatGPT は URL そのもので確認）。
+- キー・履歴・問いと記録は、使っている人のブラウザの中にだけ保存されます。サーバーはありません。ブラウザから直接、選んだ AI の API（`api.anthropic.com` / `api.openai.com` / `generativelanguage.googleapis.com`）に送るのは、ボタンを押したときの記事の抜粋・問い・資料の情報だけです。詳しくは [PRIVACY.md](PRIVACY.md)。
 - lab のキーは、初期設定ではタブを閉じると消えます（設定で「このブラウザに保存する」をオンにすると残ります）。共用のパソコンでは保存しないでください。
-- モデルは設定で変えられます（初期値は lite が Claude Haiku 5.5、lab が Claude Sonnet 5.5）。
+- モデルは設定で変えられます（初期値は lite が各社の「速い・安い」モデル、lab が「標準」モデル。Claude なら Haiku 5.5 / Sonnet 5.5）。各社のモデル名は変わりやすいので、設定の「モデル名を直接指定」に好きなモデル名を入れられます。AI ごとにキーが別々に保存されます。
+- ChatGPT / Gemini 対応は、実際の API には未接続のテスト（模擬の応答）で確認しています。つながらないときは、設定のモデル名・キー・Web 検索の有効化を確認してください。
 
 ## 自分で動かす・開発する
 
@@ -100,6 +102,8 @@ python3 -m http.server 8777 &
 python3 tests/lab.e2e.py
 python3 tests/lite.e2e.py
 python3 tests/lite-web.e2e.py
+python3 tests/providers.e2e.py
+node tests/providers.test.mjs
 ```
 
 構成と設計の考え方は [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)、公開の手順は [docs/PUBLISHING.md](docs/PUBLISHING.md) にあります。
@@ -118,4 +122,4 @@ python3 tests/lite-web.e2e.py
 - **lite** — a Chrome side-panel extension, plus a phone web version (`/lite/` on GitHub Pages) that reads articles with Claude's web fetch tool and can be opened from the iOS share sheet via a Shortcut. Classifies the article you are reading into four fields (L1 academic & primary sources, L2 markets & household reality, L3 norms, policy & institutions, L4 public opinion & narratives), shows your recent reading bias, and finds opposite views, primary sources, or other fields via Claude's web search.
 - **lab** — a static web app (GitHub Pages). β question → α four-field source map gathered by web search → two reasoned paths (COA / COAA) → a human adopts, agrees step by step, or re-branches → γ conclusion. Every decision is logged and exportable as Markdown or JSON.
 
-Both run entirely in the browser with your own Claude API key. No server, no tracking. MIT licensed.
+Both run entirely in the browser with your own API key (Claude, ChatGPT/OpenAI or Gemini). No server, no tracking. MIT licensed.

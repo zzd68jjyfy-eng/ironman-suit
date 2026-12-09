@@ -10,7 +10,7 @@
 ## フォルダ
 
 ```
-shared/claude.js      Claude API クライアント（元のファイル）
+shared/claude.js      AI クライアント（Claude / ChatGPT / Gemini。元のファイル）
 lite/                 Chrome 拡張（Manifest V3）。このフォルダがそのまま拡張機能になる
   manifest.json
   background.js       ツールバーのボタンでサイドパネルを開く
@@ -36,7 +36,23 @@ tests/                Playwright による通しテスト（API はモック）
 scripts/sync-shared.mjs  shared/claude.js を両方にコピー（--check で差分検出）
 ```
 
-## Claude API の使い方
+## AI の切り替え（Claude / ChatGPT / Gemini）
+
+`callClaude({ provider, ... })` が `provider`（`claude` | `openai` | `gemini`、省略は `claude`）で呼び先を切り替え、どの会社でも同じ形 `{ text, searchResults, fetchResults, usage }` を返します。アプリ側のコードは会社を意識しません。キーとモデル名は AI ごとに保存します。
+
+| | Claude | ChatGPT（OpenAI） | Gemini |
+| --- | --- | --- | --- |
+| エンドポイント | `POST api.anthropic.com/v1/messages` | `POST api.openai.com/v1/responses` | `POST generativelanguage.googleapis.com/v1beta/models/{model}:generateContent` |
+| 認証 | `x-api-key` | `Authorization: Bearer` | `x-goog-api-key` |
+| Web 検索 | `web_search_20250305` | `{"type":"web_search"}` | `{"google_search":{}}` |
+| 記事の読み込み | `web_fetch_20250910`（beta ヘッダー） | `web_search` の open_page | `{"url_context":{}}` |
+| 出典 | 検索結果・citations の URL | `url_citation` と検索の sources | `groundingChunks`（中継リンク＋サイト名） |
+
+- Gemini の出典は中継リンクでサイト名しか分からないため、`verifyUrls` は URL 一致に加えて「ホスト名がサイト名と一致」でも確認済みとする（Claude / ChatGPT は URL 一致のみ）。
+- ChatGPT / Gemini は思考トークンが出力上限に含まれるため、`maxTokens` に余裕（+6000 / +4000）を足している。
+- ChatGPT は Chat Completions 専用のモデルには未対応（Responses API を使うため）。
+
+## Claude API の使い方（Claude を選んだとき）
 
 - エンドポイント: `POST https://api.anthropic.com/v1/messages`
 - Web 検索: ツール `{"type": "web_search_20250305", "name": "web_search", "max_uses": N}`

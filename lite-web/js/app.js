@@ -1,11 +1,11 @@
-import { callClaudeJson, verifyUrls, MODELS, FIELDS, ClaudeError } from './claude.js';
+import { callClaudeJson, verifyUrls, PROVIDERS, providerOf, modelsFor, defaultModel, keyNote, FIELDS, ClaudeError } from './claude.js';
 import { CLASSIFY_SYSTEM, classifyUser, SUGGEST_SYSTEM, suggestUser, SUGGEST_MODES } from './prompts.js';
 import { FETCH_CLASSIFY_SYSTEM, fetchClassifyUser, parseShared } from './fetchprompt.js';
 
 const $ = (id) => document.getElementById(id);
 const FIELD_KEYS = ['L1', 'L2', 'L3', 'L4'];
 const P = 'ims-litew:';
-const DEFAULTS = { model: 'claude-haiku-5-5', modelCustom: '', keep: 30, remember: true };
+const DEFAULTS = { provider: 'claude', model: 'claude-haiku-5-5', modelCustom: '', keep: 30, remember: true };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 
@@ -13,14 +13,23 @@ const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } 
 const read = (k, d) => { try { const v = localStorage.getItem(P + k); return v ? JSON.parse(v) : d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch { /* full */ } };
 let settings = { ...DEFAULTS, ...read('settings', {}) };
-let apiKey = (settings.remember ? read('key', '') : sessionStorage.getItem(P + 'key')) || '';
+function loadKeys() {
+  let k = null;
+  try { k = settings.remember ? read('keys', null) : JSON.parse(sessionStorage.getItem(P + 'keys') || 'null'); } catch { k = null; }
+  if (!k) { const old = (settings.remember ? read('key', '') : sessionStorage.getItem(P + 'key')) || ''; k = old ? { claude: old } : {}; }
+  return k;
+}
+let keys = loadKeys();
+let apiKey = keys[settings.provider] || '';
 let history = read('history', []);
 let current = null;   // the latest analysis
 let busy = false;
 
 function saveKey() {
-  if (settings.remember) { write('key', apiKey); sessionStorage.removeItem(P + 'key'); }
-  else { localStorage.removeItem(P + 'key'); if (apiKey) sessionStorage.setItem(P + 'key', apiKey); else sessionStorage.removeItem(P + 'key'); }
+  localStorage.removeItem(P + 'key'); sessionStorage.removeItem(P + 'key');
+  const has = Object.values(keys).some(Boolean);
+  if (settings.remember) { write('keys', keys); sessionStorage.removeItem(P + 'keys'); }
+  else { localStorage.removeItem(P + 'keys'); if (has) sessionStorage.setItem(P + 'keys', JSON.stringify(keys)); else sessionStorage.removeItem(P + 'keys'); }
 }
 const model = () => settings.modelCustom.trim() || settings.model;
 
@@ -112,10 +121,10 @@ async function analyze() {
     let json, title = '', site = '';
     if (text.length >= 80) {
       // The person pasted the article text: no fetching needed.
-      ({ json } = await callClaudeJson({ apiKey, model: model(), system: CLASSIFY_SYSTEM, maxTokens: 800,
+      ({ json } = await callClaudeJson({ provider: settings.provider, apiKey, model: model(), system: CLASSIFY_SYSTEM, maxTokens: 800,
         messages: [{ role: 'user', content: classifyUser({ url: url || '(URLなし)', title: '', site: host(url), text: text.slice(0, 8000) }) }] }));
     } else {
-      const r = await callClaudeJson({ apiKey, model: model(), system: FETCH_CLASSIFY_SYSTEM, maxTokens: 1200, webFetch: 1,
+      const r = await callClaudeJson({ provider: settings.provider, apiKey, model: model(), system: FETCH_CLASSIFY_SYSTEM, maxTokens: 1200, webFetch: 1,
         messages: [{ role: 'user', content: fetchClassifyUser(url, extra) }] });
       json = r.json;
       const fetched = r.fetchResults.find((x) => x.ok);
@@ -145,7 +154,7 @@ async function suggest(mode, target) {
   document.querySelectorAll('.jump-btns .btn').forEach((b) => { b.disabled = true; });
   $('suggestBox').innerHTML = `<div class="loading">「${SUGGEST_MODES[mode].label}」の資料を探しています</div>`;
   try {
-    const { json, searchResults } = await callClaudeJson({ apiKey, model: model(), system: SUGGEST_SYSTEM, maxTokens: 2000, webSearch: 3,
+    const { json, searchResults } = await callClaudeJson({ provider: settings.provider, apiKey, model: model(), system: SUGGEST_SYSTEM, maxTokens: 2000, webSearch: 3,
       messages: [{ role: 'user', content: suggestUser(mode, { ...a, url: a.url || '(貼り付けた本文)' }, target) }] });
     const items = verifyUrls((json.items || []).filter((i) => i && i.url).slice(0, 3), searchResults);
     if (!items.length) { $('suggestBox').innerHTML = '<div class="loading">見つかりませんでした。別のボタンも試してください。</div>'; return; }
@@ -165,16 +174,36 @@ async function suggest(mode, target) {
 }
 
 /* ---------- settings & help ---------- */
+let draftKeys = {}, prevProvider = 'claude';
+function fillModels(provider, selected) {
+  const list = modelsFor(provider);
+  $('setModel').innerHTML = list.map((m) => `<option value="${m.id}">${esc(m.label)}</option>`).join('');
+  $('setModel').value = list.some((m) => m.id === selected) ? selected : list[1].id;
+}
+function fillProvider(provider) {
+  $('setProvider').value = provider;
+  $('setKey').value = draftKeys[provider] || ''; $('setKey').placeholder = providerOf(provider).keyHint;
+  $('setKeyLabel').textContent = providerOf(provider).short + ' API キー';
+  $('setKeyNote').innerHTML = 'キーはこのブラウザの中にだけ保存されます。自分専用のスマホでだけ保存してください。' + keyNote(provider);
+}
 function openSettings() {
-  $('setKey').value = apiKey; $('setRemember').checked = settings.remember;
-  $('setModel').innerHTML = MODELS.map((m) => `<option value="${m.id}">${esc(m.label)}</option>`).join('');
-  $('setModel').value = MODELS.some((m) => m.id === settings.model) ? settings.model : MODELS[1].id;
+  draftKeys = { ...keys }; prevProvider = settings.provider;
+  $('setProvider').innerHTML = Object.entries(PROVIDERS).map(([id, v]) => `<option value="${id}">${esc(v.label)}</option>`).join('');
+  fillProvider(settings.provider); fillModels(settings.provider, settings.model);
+  $('setRemember').checked = settings.remember;
   $('setModelCustom').value = settings.modelCustom; $('setKeep').value = settings.keep;
   show('viewSettings');
 }
+$('setProvider').onchange = () => {
+  draftKeys[prevProvider] = $('setKey').value.trim();
+  const p = $('setProvider').value; prevProvider = p;
+  fillProvider(p); fillModels(p, defaultModel(p, 'fast')); $('setModelCustom').value = '';
+};
 function saveSettings() {
-  apiKey = $('setKey').value.trim();
-  settings = { ...settings, remember: $('setRemember').checked, model: $('setModel').value, modelCustom: $('setModelCustom').value.trim(),
+  const provider = $('setProvider').value;
+  draftKeys[provider] = $('setKey').value.trim();
+  keys = draftKeys; apiKey = keys[provider] || '';
+  settings = { ...settings, provider, remember: $('setRemember').checked, model: $('setModel').value, modelCustom: $('setModelCustom').value.trim(),
     keep: Math.max(5, Math.min(200, Number($('setKeep').value) || 30)) };
   write('settings', settings); saveKey(); enterMain();
 }

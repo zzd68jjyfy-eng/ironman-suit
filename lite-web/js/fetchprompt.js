@@ -1,9 +1,9 @@
-// Extra prompt for the lite web version: the article is read by Claude's web fetch tool,
+// Extra prompt for the lite web version: the article is read by the AI's web fetch / URL tool,
 // because a web page on a phone cannot read another app's page.
 import { CLASSIFY_SYSTEM } from './prompts.js';
 
 export const FETCH_CLASSIFY_SYSTEM = `${CLASSIFY_SYSTEM.replace(/返答は次のJSONだけを[\s\S]*$/, '')}
-まず web_fetch ツールで、指定されたURLのページ本文を1回だけ取得してください。
+まず、使えるWeb取得機能（URLを開く機能）で、指定されたURLのページ本文を1回だけ取得してください。
 取得できなかった場合（エラー、ログインが必要、本文が空など）は、推測で判定せず、JSONの field を null にし、reason に取得できなかった理由を書いてください。
 
 返答の最後に、次のJSONだけを \`\`\`json で囲んで出してください。
