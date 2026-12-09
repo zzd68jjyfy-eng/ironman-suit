@@ -7,7 +7,7 @@
 1. リポジトリが非公開（Private）なら、先に **Settings → General → Danger Zone → Change visibility** で公開（Public）にする（無料プランでは、非公開リポジトリから Pages を出せません）
 2. GitHub のリポジトリで **Settings → Pages** を開く
 3. **Build and deployment → Source** を **GitHub Actions** にする
-4. **Actions** タブで（失敗していたら「Re-run all jobs」）「Deploy lab to GitHub Pages」が緑になれば完了。URL は `https://<あなたのID>.github.io/infoman-suit/`
+4. **Actions** タブで（失敗していたら「Re-run all jobs」）「Deploy lab to GitHub Pages」が緑になれば完了。URL は `https://<あなたのID>.github.io/ironman-suit/`
 
 ## 2. lite を配る（ZIP）
 

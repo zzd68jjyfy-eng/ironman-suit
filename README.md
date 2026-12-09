@@ -27,7 +27,7 @@
 
 ## lab を使う
 
-**すぐ試す:** 公開されている lab（https://zzd68jjyfy-eng.github.io/infoman-suit/ ）を開き、「サンプルを開く」を押します。サンプルは架空の資料で、API キーなしで COA / COAA の採用・納得・切り替えを試せます。
+**すぐ試す:** 公開されている lab（https://zzd68jjyfy-eng.github.io/ironman-suit/ ）を開き、「サンプルを開く」を押します。サンプルは架空の資料で、API キーなしで COA / COAA の採用・納得・切り替えを試せます。
 
 **自分の問いで使う:**
 
@@ -47,11 +47,11 @@
 
 iPhone の Chrome や Safari は Chrome 拡張機能を読み込めないので、スマホには Web 版の lite があります。インストールは不要です。
 
-1. https://zzd68jjyfy-eng.github.io/infoman-suit/lite/ を開き、⚙ に API キーを入れる
+1. https://zzd68jjyfy-eng.github.io/ironman-suit/lite/ を開き、⚙ に API キーを入れる
 2. 記事の URL を貼って「この記事の位置を見る」。Claude が記事を読み込んで分野を判定します
 3. 読み込めないページ（JavaScript で表示するサイト、ログイン・有料のページ）は、本文をコピーして「本文を貼って分析する」に貼る
 
-**共有メニューから1タップで使う:** 「ショートカット」アプリで「infoman-suit で見る」を作ると、Chrome・Safari・X などの共有ボタンから記事を直接 lite に渡せます。作り方は lite の画面右上の **?** に載っています（URL エンコード → テキスト `https://zzd68jjyfy-eng.github.io/infoman-suit/lite/?q=` ＋ エンコードされたテキスト → URL を開く）。
+**共有メニューから1タップで使う:** 「ショートカット」アプリで「infoman-suit で見る」を作ると、Chrome・Safari・X などの共有ボタンから記事を直接 lite に渡せます。作り方は lite の画面右上の **?** に載っています（URL エンコード → テキスト `https://zzd68jjyfy-eng.github.io/ironman-suit/lite/?q=` ＋ エンコードされたテキスト → URL を開く）。
 
 Safari の共有ボタン →「ホーム画面に追加」で、アプリのように置けます。
 
@@ -82,7 +82,7 @@ Safari の共有ボタン →「ホーム画面に追加」で、アプリのよ
 ビルドは不要です。どちらも素の HTML / CSS / JavaScript（ES modules）です。
 
 ```bash
-git clone https://github.com/zzd68jjyfy-eng/infoman-suit.git
+git clone https://github.com/zzd68jjyfy-eng/ironman-suit.git
 cd infoman-suit
 python3 -m http.server 8777
 # lab:  http://localhost:8777/lab/
